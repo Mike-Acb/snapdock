@@ -8,8 +8,12 @@ struct SettingsView: View {
     @ObservedObject private var hotkeys = HotkeyManager.shared
     @ObservedObject private var localization = L10n.shared
     @State private var selectedTab: String
-    @State private var showEditor = false
-    @State private var editingApp: AppShortcut?
+    private struct ShortcutEditor: Identifiable {
+        let id = UUID()
+        let app: AppShortcut?
+    }
+
+    @State private var editor: ShortcutEditor?
     @State private var showSnapImport = false
     @State private var confirmRestore = false
     @State private var loginEnabled = LaunchAtLogin.isEnabled
@@ -45,8 +49,8 @@ struct SettingsView: View {
             }
         }
         .frame(minWidth: 640, minHeight: 500)
-        .sheet(isPresented: $showEditor) {
-            AddShortcutView(app: editingApp, isStandalone: false).environmentObject(store)
+        .sheet(item: $editor) { selection in
+            AddShortcutView(app: selection.app, isStandalone: false).environmentObject(store)
         }
         .sheet(isPresented: $showSnapImport) {
             ImportSnapView().environmentObject(store)
@@ -137,8 +141,7 @@ struct SettingsView: View {
                 Spacer()
                 Button(L10n.tr("interface.action.refresh")) { hotkeys.refresh() }
                 Button(L10n.tr("interface.action.add")) {
-                    editingApp = nil
-                    showEditor = true
+                    editor = ShortcutEditor(app: nil)
                 }
             }
             List {
@@ -155,8 +158,7 @@ struct SettingsView: View {
                         enableToggle(app.manualKey)
                         Button(L10n.tr("interface.action.open")) { store.perform(app) }
                         Button(L10n.tr("interface.action.edit")) {
-                            editingApp = app
-                            showEditor = true
+                            editor = ShortcutEditor(app: app)
                         }
                         Button(L10n.tr("interface.action.remove"), role: .destructive) { store.remove(app) }
                     }
