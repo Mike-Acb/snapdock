@@ -12,7 +12,7 @@ final class DockMonitorTests: XCTestCase {
                 ["tile-type": "spacer-tile"],
                 tile("file:///Users/example/Documents/", fileType: 2),
                 tile("file:///Applications/OtherFinder.app/", bundleIdentifier: "com.apple.finder"),
-                tile("file://localhost/Applications/Second%20App.app/", label: "Second App"),
+                tile("file://localhost/Applications/Second%20App.app/", label: "Second App", fileType: 1),
                 tile("file:///Users/example/note.txt", fileType: 1)
             ],
             "recent-apps": [tile("file:///Applications/Recent.app/")],

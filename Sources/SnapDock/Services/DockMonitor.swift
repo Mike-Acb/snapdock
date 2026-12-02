@@ -167,7 +167,7 @@ final class DockMonitor: ObservableObject {
             guard let tile = item["tile-data"] as? [String: Any] else {
                 throw DockError.invalidApplication
             }
-            if let fileType = tile["file-type"] as? Int, fileType != 41 { continue }
+            if let fileType = tile["file-type"] as? Int, fileType != 1 && fileType != 41 { continue }
             guard let file = tile["file-data"] as? [String: Any],
                   let location = file["_CFURLString"] as? String else {
                 throw DockError.invalidApplication
