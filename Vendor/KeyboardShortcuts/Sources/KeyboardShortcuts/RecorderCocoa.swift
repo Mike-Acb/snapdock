@@ -160,6 +160,7 @@ extension KeyboardShortcuts {
 		}
 
 		private func endRecording() {
+			guard eventMonitor != nil else { return }
 			eventMonitor = nil
 			refreshLocalizedInstructions(isRecording: false)
 			setStringValue(name: shortcutName)
@@ -227,6 +228,18 @@ extension KeyboardShortcuts {
 			preventBecomingKey()
 		}
 
+		/// Clicking the recorder starts capture without entering the search field's text-editing loop.
+		override public func mouseDown(with event: NSEvent) {
+			let point = convert(event.locationInWindow, from: nil)
+			if showsCancelButton, let cell = cell as? NSSearchFieldCell,
+			   cell.cancelButtonRect(forBounds: bounds).contains(point) {
+				super.mouseDown(with: event)
+				return
+			}
+
+			focus()
+		}
+
 		/// :nodoc:
 		override public func becomeFirstResponder() -> Bool {
 			// Ensure we have a valid window before attempting to become first responder
@@ -244,8 +257,7 @@ extension KeyboardShortcuts {
 			refreshLocalizedInstructions(isRecording: true)
 			showsCancelButton = !stringValue.isEmpty
 			hideCaret()
-			KeyboardShortcuts.isPaused = true // The position here matters.
-			NotificationCenter.default.post(name: .recorderActiveStatusDidChange, object: nil, userInfo: ["isActive": true])
+			guard eventMonitor == nil else { return true }
 
 			eventMonitor = LocalEventMonitor(events: [.keyDown, .leftMouseUp, .rightMouseUp]) { [weak self] event in
 				guard let self else {
@@ -364,6 +376,8 @@ extension KeyboardShortcuts {
 
 				return nil
 			}.start()
+			KeyboardShortcuts.isPaused = true
+			NotificationCenter.default.post(name: .recorderActiveStatusDidChange, object: nil, userInfo: ["isActive": true])
 
 			return shouldBecomeFirstResponder
 		}
